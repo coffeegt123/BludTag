@@ -1,0 +1,28 @@
+Blud Tag - PlayFab guest login and cloud saves
+
+Implemented:
+- PlayFab Title ID 443D1.
+- Anonymous guest login with LoginWithCustomID and CreateAccount=true.
+- A random Custom ID is kept in this browser's local storage.
+- Newer cloud progress is restored on startup.
+- Player name, color, mode, bot count, turn settings, outfit, claimed cosmetics,
+  Shiny Rocks, owned GT items, and daily reward date are backed up to PlayFab.
+- Local storage remains the offline fallback.
+
+Deployment notes:
+- Serve the game from HTTPS (or localhost for development); browser WebCrypto and
+  PlayFab requests need a secure context/network access.
+- The PlayFab SDK is loaded from https://download.playfab.com/PlayFabClientApi.js.
+- The Title ID is a public client identifier. Never put a PlayFab Secret Key in
+  browser code.
+- Guest identity is tied to this browser's local storage. Clearing site data or
+  changing devices can lose access to that guest account; add account linking or
+  a recovery flow before promising cross-device recovery.
+- This bundle changes the web source only. It does not rebuild/sign the Android APK.
+- Photon Realtime App ID: 8f6f6166-e647-49d6-982e-321a82f40f3d.
+- Photon Voice App ID: 719e6ab1-be26-4356-922a-5cd6fc86fde6.
+- These public App IDs are recorded in js/photon-config.js for integration. Photon
+  networking is NOT yet active: this project currently uses its relay/PeerJS layer,
+  and adding the Photon SDK plus adapting room/player transport is a separate change.
+- Photon Secret Key and Dev Key were deliberately not added to this client bundle.
+  Rotate them because they were shared in chat; keep replacement keys server-side only.

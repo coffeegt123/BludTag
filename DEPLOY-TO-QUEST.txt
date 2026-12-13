@@ -1,0 +1,28 @@
+BLUD TAG — FREE WEBSITE DEPLOYMENT
+
+This archive is arranged for static website hosting: index.html is at the ZIP root.
+
+RECOMMENDED FREE HOST: CLOUDFLARE PAGES
+1. Sign in to https://dash.cloudflare.com/ (create a free account if needed).
+2. Open Workers & Pages.
+3. Choose Create application / Pages, then Direct Upload (Drag and drop).
+4. Name the project (for example, blud-tag).
+5. Upload this ZIP file and deploy.
+6. Cloudflare will provide an HTTPS address ending in .pages.dev.
+
+PLAY ON META QUEST
+1. Put on the Quest headset.
+2. Open Meta Quest Browser.
+3. Visit the HTTPS .pages.dev address from your deployment.
+4. Allow any requested permissions and press ENTER VR.
+
+IMPORTANT
+- WebXR needs HTTPS; do not use a plain http:// address on another device.
+- This is static hosting. It does not add a multiplayer server or complete the staged Photon integration.
+- The included notes say current networking is PeerJS/custom relay and Photon Realtime/Voice are not wired into the game.
+- Test on the actual headset. Quest compatibility has not been verified on physical hardware.
+- The site files are public to visitors. Do not add private keys or server secrets.
+- The PlayFab and Photon app identifiers already in the client are public client IDs; never add secret/dev keys to browser files.
+
+LOCAL TEST
+You can test on a computer using a local web server (localhost is treated as a secure context by browsers). Opening index.html directly as a file may break module loading.

@@ -1,0 +1,31 @@
+BLUD TAG — META QUEST WEBXR NOTES
+
+Target headsets
+- Meta Quest 2
+- Meta Quest 3
+- Meta Quest 3S
+
+What is already implemented
+- Three.js WebXR renderer and immersive-vr session entry.
+- Head pose tracking and left/right controller tracking.
+- Controller gamepad input for turning, grip/trigger actions, and haptics where exposed by the browser.
+- A browser-side immersive-VR capability check.
+
+Changes in this build
+- Clearer WebXR availability and startup error messages.
+- Secure-context (HTTPS) guidance, since WebXR requires a secure context except for localhost.
+- Service-worker cache version bumped so the updated files can be fetched.
+
+Important limitations
+- This source update is not proof of compatibility on physical headsets. Test on each target headset and current Meta Quest Browser.
+- The app's multiplayer transport is still the existing PeerJS/custom relay. Photon Realtime and Photon Voice are NOT integrated by this update.
+- The game must be hosted from an HTTPS origin for Quest Browser WebXR. A local PC IP served over plain HTTP may not qualify as a secure context.
+- Performance depends on map size, models, cosmetics, browser version, and headset thermal state. Quest 2 is the lowest-performance target; test it first.
+
+Physical-headset test checklist
+1. Deploy the site to HTTPS and open it in Meta Quest Browser.
+2. Confirm ENTER VR is enabled and starts an immersive session.
+3. Confirm head tracking, left/right controller tracking, turning, grip/trigger actions, and haptics.
+4. Join a room with another player and verify player positions and hand motion remain synchronized.
+5. Test voice separately only after a voice transport is integrated.
+6. Repeat on Quest 2, Quest 3, and Quest 3S; record frame rate, crashes, and input issues.

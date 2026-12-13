@@ -1,0 +1,29 @@
+BLUD TAG — PHOTON SDK STAGING NOTES
+
+What is included
+- The original Blud Tag WebXR project is preserved.
+- The official Photon Voice JavaScript SDK v4.4.0 package is included in:
+  vendor/photon-voice-javascript-sdk-v4.4.0/
+- Existing Photon Realtime App ID, Photon Voice App ID, and region remain in:
+  js/photon-config.js
+- Existing PlayFab Title ID and current game files are unchanged.
+
+Important status
+This is an SDK-staged project ZIP, not a completed Photon multiplayer/voice integration.
+The current js/net.js still uses the project's existing relay / PeerJS networking.
+Photon SDK files have been added, but the game does not yet create Photon rooms,
+authenticate players with Photon, exchange game state through Photon, or start
+Photon Voice sessions.
+
+Why it is not marked complete
+Photon Realtime and Voice need to be wired into the game's existing Net interface,
+then tested with multiple browsers and on Quest. Merely copying SDK files or
+adding App IDs does not make multiplayer or voice work.
+
+Security
+The App IDs in js/photon-config.js are public client identifiers. Do not put
+Photon Secret/Dev keys or PlayFab server secrets in browser files.
+
+Quest notes
+Use HTTPS and Meta Quest Browser for WebXR. This package has not been tested
+on physical Quest hardware.
