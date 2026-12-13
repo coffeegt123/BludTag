@@ -1,6 +1,6 @@
 // Keeps a copy of the whole game on the device, so the Quest can play it with the PC unplugged.
 // Network first (so updates show up while the PC is serving), cache when it can't be reached.
-const CACHE = 'bludtag-v103';
+const CACHE = 'bludtag-v104';
 const FILES = [
   './',
   'index.html',

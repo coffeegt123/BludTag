@@ -34,6 +34,17 @@
   </div>
   <p id="vrstatus" role="status" aria-live="polite" hidden></p>
   <div id="loading">Loading...</div>
+  <script>
+    // Immediate click feedback, even if the game module failed to load.
+    // The main module replaces this message with the WebXR startup status when ready.
+    document.getElementById('enter')?.addEventListener('click', () => {
+      const status = document.getElementById('vrstatus');
+      if (status) {
+        status.textContent = 'Button click detected. Starting VR…';
+        status.hidden = false;
+      }
+    });
+  </script>
   <script type="module" src="js/main.js"></script>
 </body>
 </html>
