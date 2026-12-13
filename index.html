@@ -45,6 +45,17 @@
     };
     document.getElementById('enter')?.addEventListener('click', () => {
       showDiagnostic('Button click detected. Starting VR…');
+      // The game handler runs on the same click. If it never replaces this
+      // message, the module did not finish initializing or bind its handler.
+      setTimeout(() => {
+        const status = document.getElementById('vrstatus');
+        if (status?.textContent === 'Button click detected. Starting VR…' && !window.__bludTagEnterHandlerReady) {
+          showDiagnostic('The game VR code did not finish loading. Refresh the page; if this repeats, the site may be serving an old or incomplete JavaScript file.');
+        }
+      }, 1500);
+    });
+    document.getElementById('game-module')?.addEventListener('error', () => {
+      showDiagnostic('Could not load the game module (js/main.js). Check the website deployment and refresh the page.');
     });
     // If a module fails before the game can bind its own handlers, show the cause
     // on the page instead of leaving the player with a button that appears inert.
@@ -56,6 +67,6 @@
       showDiagnostic('Game startup error: ' + (reason?.message || String(reason || 'unknown error')));
     });
   </script>
-  <script type="module" src="js/main.js"></script>
+  <script id="game-module" type="module" src="js/main.js"></script>
 </body>
 </html>
