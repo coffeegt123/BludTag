@@ -1,12 +1,14 @@
 // Keeps a copy of the whole game on the device, so the Quest can play it with the PC unplugged.
 // Network first (so updates show up while the PC is serving), cache when it can't be reached.
-const CACHE = 'bludtag-v104';
+const CACHE = 'bludtag-v105';
 const FILES = [
   './',
   'index.html',
   'sim.html',
   'style.css',
   'manifest.webmanifest',
+  'icon-192.png',
+  'icon-512.png',
   'js/audio.js',
   'js/boards.js',
   'js/camera.js',
@@ -20,6 +22,9 @@ const FILES = [
   'js/gorilla.js',
   'js/locomotion.js',
   'js/main.js',
+  'js/playfab.js',
+  'js/realmaps.js',
+  'js/photon-config.js',
   'js/sim.js',
   'js/maps.js',
   'js/realgt.js',

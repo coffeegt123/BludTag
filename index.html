@@ -37,12 +37,23 @@
   <script>
     // Immediate click feedback, even if the game module failed to load.
     // The main module replaces this message with the WebXR startup status when ready.
-    document.getElementById('enter')?.addEventListener('click', () => {
+    const showDiagnostic = (message) => {
       const status = document.getElementById('vrstatus');
-      if (status) {
-        status.textContent = 'Button click detected. Starting VR…';
-        status.hidden = false;
-      }
+      if (!status) return;
+      status.textContent = message;
+      status.hidden = false;
+    };
+    document.getElementById('enter')?.addEventListener('click', () => {
+      showDiagnostic('Button click detected. Starting VR…');
+    });
+    // If a module fails before the game can bind its own handlers, show the cause
+    // on the page instead of leaving the player with a button that appears inert.
+    window.addEventListener('error', (event) => {
+      if (event.message) showDiagnostic('Game script error: ' + event.message);
+    });
+    window.addEventListener('unhandledrejection', (event) => {
+      const reason = event.reason;
+      showDiagnostic('Game startup error: ' + (reason?.message || String(reason || 'unknown error')));
     });
   </script>
   <script type="module" src="js/main.js"></script>

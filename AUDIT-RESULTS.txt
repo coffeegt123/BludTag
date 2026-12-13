@@ -1,0 +1,25 @@
+BLUD TAG — STATIC AUDIT AND REPAIR NOTES
+
+Build inspected: the uploaded BludTag-VR-Diagnostic-Fix.zip
+
+FIXES APPLIED
+1. Critical startup fallback: the uploaded archive did not contain models/gt/gtplayer.glb, models/gt/gtplayer.json, or models/monke.glb. Previously, if the GT model was absent, loadGorillaModel() attempted to load monke.glb and rejected the startup sequence when that file was also absent. Added a procedural, rigged fallback avatar using the existing expected bone names so the game can continue without either optional model pack.
+2. Startup diagnostics: added page-visible JavaScript error and unhandled-promise reporting so a module/startup failure is not silently mistaken for a dead ENTER VR button.
+3. Offline cache coverage: added the imported playfab.js and realmaps.js modules plus photon-config.js to the service-worker precache list; added the manifest icon files; bumped the cache key to bludtag-v105.
+4. PWA icons: the manifest referenced icon-192.png and icon-512.png, but neither existed in the uploaded archive. Added both files.
+
+CHECKS PERFORMED
+- All JavaScript files and sw.js passed Node syntax checks.
+- All 99 relative JavaScript imports resolved to files in the archive.
+- All 44 original service-worker precache entries existed; added the missing imported modules and PWA icons.
+- ZIP integrity check passed.
+
+KNOWN LIMITATIONS / NOT VERIFIED
+- This was a static source/archive audit, not a proof that every runtime bug has been found.
+- No physical Meta Quest headset was available, so immersive-vr requestSession, headset tracking, controller inputs, thermals, and frame rate remain unverified.
+- The archive does not contain the GT map/model/cosmetic asset packs. The game can use its generated Nos Woods map and the new fallback avatar, but the original GT maps and full cosmetics require their separate asset packs.
+- The included compatibility notes state that multiplayer still uses PeerJS/custom relay and Photon Realtime/Photon Voice are not integrated. Voice chat is therefore not verified as working.
+- External PlayFab service availability and multiplayer connectivity depend on their services and configuration.
+
+QUEST TEST
+Deploy the contents of this ZIP at the root of the existing HTTPS site (replace the old files), then reload the site in Meta Quest Browser. If startup fails, the page should now show a visible JavaScript/startup error. The real headset test is still required to confirm immersive VR entry.
