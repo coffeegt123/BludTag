@@ -1,14 +1,22 @@
 {
-  "name": "Blud Tag",
-  "short_name": "Blud Tag",
-  "description": "A Gorilla Tag fan game. Arms only, don't touch the lava.",
+  "name": "BludTag",
+  "short_name": "BludTag",
+  "description": "A Gorilla Tag-style VR fan game. Arms only, don't touch the lava.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#9fd3e8",
   "theme_color": "#04342c",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
   ]
 }

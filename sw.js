@@ -1,10 +1,9 @@
 // Keeps a copy of the whole game on the device, so the Quest can play it with the PC unplugged.
 // Network first (so updates show up while the PC is serving), cache when it can't be reached.
-const CACHE = 'bludtag-v107';
+const CACHE = 'nosmonke-v99';
 const FILES = [
   './',
   'index.html',
-  'sim.html',
   'style.css',
   'manifest.webmanifest',
   'icon-192.png',
@@ -22,10 +21,6 @@ const FILES = [
   'js/gorilla.js',
   'js/locomotion.js',
   'js/main.js',
-  'js/playfab.js',
-  'js/realmaps.js',
-  'js/photon-config.js',
-  'js/sim.js',
   'js/maps.js',
   'js/realgt.js',
   'js/guardian.js',
@@ -47,6 +42,7 @@ const FILES = [
   'vendor/jsm/loaders/GLTFLoader.js',
   'vendor/jsm/utils/BufferGeometryUtils.js',
   'vendor/jsm/utils/SkeletonUtils.js',
+  'models/monke.glb',
 ];
 const OPTIONAL = ['maps/gt-forest.glb', 'maps/gt-city.glb', 'models/gt/player.glb', 'models/gt/player.json', 'models/gt/citycos/city_cosmetics.glb', 'models/gt/citycos/hatlas.png', 'models/gt/citycos/hatlasmetal.png', 'models/gt/citycos/release2022.png', 'models/gt/citycos/paintball.png', 'models/gt/gtplayer.glb', 'models/gt/gtplayer.json', 'models/gt/font/utopium.json', 'models/gt/font/utopium.png', 'models/custom/commentary_badge.json', 'models/custom/commentary_badge.png', 'models/gt/cos/index.json', 'models/gt/golden_finger_painter_badge.glb', 'models/gt/golden_finger_painter_badge.png', 'models/gt/fire_stick.glb', 'models/gt/fire_stick.png']; // only on your own copy
 
