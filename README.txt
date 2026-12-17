@@ -1,23 +1,6 @@
 BLUDTAG - READY TO RUN
 ========================
 
-HOW TO PLAY (v43 - no .bat, no server, no folder picker)
-  1. Unzip the whole folder (Extract All - do not run it from inside the zip).
-  2. Double-click index.html, click "PLAY ON PC (WASD)".
-  WASD move, mouse look, Space jump, Shift sprint, T join a room, P the computer menu (owner/dev/mod tools too), Esc menu.
-  The maps, models and sounds are packed as small numbered .js files inside the maps / models / sounds folders (a page
-  opened from disk can only load files that way, so the original .glb/.png/.wav files are not included). The first load takes a while because the maps are big.
-  If you see a plain brown/green fallback forest instead of the real map, something blocked the data files:
-  turn off the ad blocker for the page (Opera GX: the shield icon) or try Chrome / Edge.
-  - The game code runs from bludtag.bundle.js (all of js/ in one file). If you EDIT anything in js/, rebuild it:
-    npm i esbuild  then  node build-bundle.mjs
-  - Owner / dev / mod ID: press P > ID, copy the 8 characters into my-ids.js, save, refresh. (This copy makes its own
-    ID, so your old one will not show up until you add the new one.)
-  - Not available without a server: camera photo upload and the ban / report / gift mailboxes (skipped quietly).
-    Multiplayer rooms still work. The Quest-over-USB setup (start.bat / quest.bat) was removed; it needs a server.
-
-OLD NOTES FROM EARLIER VERSIONS (the start.bat / quest.bat lines below no longer apply)
-
 PLAY ON PC (WASD)
   1. Double-click start.bat   (leave the black window open)
   2. Your browser opens the game. Click "PLAY ON PC (WASD)".
