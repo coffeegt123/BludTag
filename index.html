@@ -4,14 +4,65 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BludTag</title>
-  <meta name="description" content="BludTag — multiplayer VR tag.">
-  <link rel="icon" href="icon-192.png" type="image/png">
+  <meta name="description" content="A Gorilla Tag-style VR fan game. Arms only, don't touch the lava.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='34' r='26' fill='%235b3d2a'/%3E%3Cellipse cx='32' cy='40' rx='17' ry='13' fill='%232a2320'/%3E%3Ccircle cx='24' cy='32' r='5' fill='%23fff'/%3E%3Ccircle cx='40' cy='32' r='5' fill='%23fff'/%3E%3Ccircle cx='24' cy='33' r='2.5'/%3E%3Ccircle cx='40' cy='33' r='2.5'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
-  <link rel="manifest" href="manifest.webmanifest">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#04342c">
   <link rel="stylesheet" href="style.css">
+  <script>
+  // BludTag debug panel: shows errors on screen (no F12 needed). F9 hides / shows it.
+  (function () {
+    var lines = [], box = null;
+    // BludTag v18: this used to open a NEW WebGL context every time the panel refreshed (once a second). Browsers allow
+    // about 16, then kill the oldest one - the game's own - and the whole map went sky-blue. Now it asks once and keeps the answer.
+    var gpuInfo = null;
+    function gpu() {
+      if (gpuInfo) return gpuInfo;
+      try {
+        var gl = document.createElement('canvas').getContext('webgl2');
+        if (!gl) return (gpuInfo = 'WebGL2: NOT AVAILABLE');
+        var e = gl.getExtension('WEBGL_debug_renderer_info');
+        gpuInfo = 'WebGL2 OK | ' + (e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)) + ' | max array layers ' + gl.getParameter(gl.MAX_ARRAY_TEXTURE_LAYERS) + ' | max tex ' + gl.getParameter(gl.MAX_TEXTURE_SIZE);
+        var lc = gl.getExtension('WEBGL_lose_context'); if (lc) lc.loseContext(); // give the probe context back at once
+        return gpuInfo;
+      } catch (e) { return (gpuInfo = 'WebGL check failed: ' + e); }
+    }
+    function show() {
+      if (!box) {
+        box = document.createElement('pre');
+        box.style.cssText = 'position:fixed;left:0;top:0;max-width:60vw;max-height:70vh;overflow:hidden;margin:0;padding:6px 8px;background:rgba(0,0,0,.75);color:#ff9;font:11px/1.3 monospace;white-space:pre-wrap;z-index:99999;pointer-events:none';
+        document.body ? document.body.appendChild(box) : document.addEventListener('DOMContentLoaded', function () { document.body.appendChild(box); });
+      }
+      box.textContent = gpu() + '\n' + (window.__bludTest || 'SELFTEST waiting...') + '\n' + (window.__bludInfo || '') + '\nModes: F2 textured | F3 no fog | F4 vertex colours | F6 solid magenta | F7 wireframe | F8 re-run test | F9 hide\n' + lines.slice(-10).join('\n');
+    }
+    function add(kind, args) {
+      var t = Array.prototype.map.call(args, function (a) { return a && a.stack ? a.message : (typeof a === 'string' ? a : (function () { try { return JSON.stringify(a); } catch (e) { return String(a); } })()); }).join(' ');
+      if (/^\[monke\]/.test(t)) return;
+      lines.push(kind + ' ' + t.slice(0, 500));
+      show();
+    }
+    ['error', 'warn'].forEach(function (k) {
+      var o = console[k];
+      console[k] = function () { try { add(k === 'error' ? 'ERR' : 'WARN', arguments); } catch (e) {} return o.apply(console, arguments); };
+    });
+    addEventListener('error', function (e) { add('ERR', [e.message + ' (' + (e.filename || '').split('/').pop() + ':' + e.lineno + ')']); });
+    addEventListener('unhandledrejection', function (e) { add('ERR', ['promise: ' + (e.reason && e.reason.message || e.reason)]); });
+    addEventListener('keydown', function (e) { if (e.key === 'F9' && box) box.style.display = box.style.display === 'none' ? '' : 'none'; });
+    addEventListener('keydown', function (e) { if (e.key === 'F8' && window.__bludRunTest) { e.preventDefault(); window.__bludRunTest(); show(); } });
+    var MODES = { F2: 'tex', F3: 'nofog', F4: 'vcol', F6: 'solid', F7: 'wire' };
+    addEventListener('keydown', function (e) {
+      var m = MODES[e.key];
+      if (!m || !window.bludMapMode) return;
+      e.preventDefault();
+      lines.push('MODE ' + window.bludMapMode(m));
+      show();
+    });
+    setInterval(function () { if (box && box.style.display !== 'none') show(); }, 1000);
+    addEventListener('load', show);
+  })();
+  </script>
   <script type="importmap">
   {
     "imports": {
@@ -27,12 +78,15 @@
   <canvas id="c"></canvas>
   <!-- Browsers only allow VR after a tap, so this one button is the whole "start screen". -->
   <div id="overlay">
-    <img id="brand" src="icon-512.png" alt="BludTag logo">
     <button id="enter">ENTER VR</button>
-    <p id="novr" hidden>No VR headset found. Open this page in the Quest browser, or on PC with SteamVR running.</p>
+    <button id="desk">PLAY ON PC (WASD)</button>
+    <p id="deskhelp">WASD move &nbsp;·&nbsp; Mouse look &nbsp;·&nbsp; Space jump &nbsp;·&nbsp; Shift sprint &nbsp;·&nbsp; Click / E press buttons &nbsp;·&nbsp; T join room &nbsp;·&nbsp; P computer / owner menu &nbsp;·&nbsp; Esc menu</p>
+    <p id="novr" hidden>No VR headset found. Open this page in the Quest browser, or on PC with SteamVR running.<br>Or watch the game from the <a href="sim.html">spectator sim</a> (fly around, P opens the dev panel).</p>
     <label id="mappick" hidden>Have <code>gt-forest.glb</code>? Load it: <input id="mapfile" type="file" accept=".glb"></label>
   </div>
+  <div id="xhair"></div>
   <div id="loading">Loading...</div>
-  <script type="module" src="js/main.js"></script>
+  <script src="my-ids.js"></script>
+  <script src="filemode.js"></script> <!-- starts the game: js/main.js over http, or the pre-built bundle when double-clicked -->
 </body>
 </html>
