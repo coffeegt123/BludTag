@@ -103,3 +103,10 @@ v40 SNOW DAY
   Halloween decorations taken out of the forest and City maps (and their collision, so nothing invisible is left).
   The forest ground is snow and the autumn leaves are frosted. Hands that touch the snow leave prints that melt
   after 45 s (js/snowprints.js). These map changes are built into the files, so ?noxmas does not undo them.
+
+v41 GITHUB PAGES + BARE SPAWN
+  You now always spawn with NO cosmetics (no hat/face/badge/hold, no GT outfit, no skin-wall skin). Anything saved by an
+  earlier visit is wiped on load; you can still put things on in the wardrobe once you're in.
+  Runs on GitHub Pages as-is: every path is relative, .nojekyll is included (so the maps/gt-game/fx/_halloween_backup
+  folder is served), and .gitattributes stops git changing line endings on the files. Upload the CONTENTS of this folder
+  (index.html must be at the top of the repo), then Settings > Pages > Deploy from branch > main / root.
