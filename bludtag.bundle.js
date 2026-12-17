@@ -47513,7 +47513,7 @@ void main() {
     if (!navigator.xr) ui2.setVR(false);
     else navigator.xr.isSessionSupported("immersive-vr").then((ok) => ui2.setVR(ok)).catch(() => ui2.setVR(false));
   })();
-  if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch((e2) => console.warn("offline cache unavailable", e2));
+  if ("serviceWorker" in navigator && location.protocol !== "file:" && !window.__BTM) navigator.serviceWorker.register("sw.js").catch((e2) => console.warn("offline cache unavailable", e2));
   if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
     let seen = null, pending = false, missed = 0;
     const apply = () => pending && location.reload();

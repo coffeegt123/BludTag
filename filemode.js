@@ -10,12 +10,15 @@
 (function () {
   'use strict';
 
-  if (location.protocol !== 'file:') {
+  var IS_FILE = location.protocol === 'file:';
+  // Over http(s) without packed files (an old-style folder with the raw maps/models/sounds) the game loads as normal modules.
+  function bootModules() {
     var m = document.createElement('script');
     m.type = 'module';
     m.src = 'js/main.js';
     document.body.appendChild(m);
-    return;
+    var g = document.getElementById('bt-gate');
+    if (g) g.remove();
   }
 
   var BASE = new URL('./', location.href).href; // file:///.../BludTag/
@@ -141,6 +144,7 @@
 
   // ------------------------------------------------------------------ the little start screen
   var gate = document.createElement('div');
+  gate.id = 'bt-gate';
   gate.style.cssText = 'position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;' +
     'background:#04342c;color:#fff;font:500 18px Fredoka,system-ui,sans-serif;text-align:center;padding:24px';
   document.body.appendChild(gate);
@@ -237,45 +241,55 @@
     for (var i = 0; i < n; i++) u[i] = bin.charCodeAt(i);
     return new Blob([u]);
   }
+  // Packs: maps/p000.js, models/p000.js ... each holds many files (or 12 MB pieces of a big one) as base64 text.
+  var packLoads = {};
+  function loadPack(id, force) {
+    if (force) delete packLoads[id];
+    if (!packLoads[id]) {
+      packLoads[id] = new Promise(function (ok, no) {
+        var tries = 0;
+        (function go() {
+          var sc = document.createElement('script');
+          sc.src = id + '.js' + (tries ? '?retry' + tries : '');
+          sc.onload = function () { sc.remove(); ok(); };
+          sc.onerror = function () {
+            sc.remove();
+            if (++tries < 2) { go(); return; }
+            delete packLoads[id];
+            no(new Error('Could not load ' + id + '.js - it is missing from the folder or something is blocking script files (ad blocker?).'));
+          };
+          document.head.appendChild(sc);
+        })();
+      });
+    }
+    return packLoads[id];
+  }
+  var smallCache = new Map();
   function embeddedLookup() {
     var M = window.__BTM;
     return function (path) {
       var info = M[path];
       if (!info) return Promise.resolve(null);
-      var n = info[1], parts = new Array(n), i = 0;
-      function next() {
-        if (i >= n) return Promise.resolve(new Blob(parts));
-        var k = i++, key = path + '#' + k;
-        return new Promise(function (ok, no) {
-          var sc = document.createElement('script');
-          sc.src = (path.indexOf('/') < 0 ? '' : path.slice(0, path.lastIndexOf('/') + 1)) + 'f' + ('00000' + info[2]).slice(-5) + '_' + k + '.js';
-          sc.onload = function () {
-            sc.remove();
-            var b64 = window.__BTC && window.__BTC[key];
-            if (window.__BTC) delete window.__BTC[key];
-            if (b64 === undefined) { no(new Error('bad data chunk ' + key)); return; }
-            try { parts[k] = b64ToBlob(b64); ok(); } catch (err) { no(err); }
-          };
-          sc.onerror = function () { sc.remove(); no(new Error('missing ' + sc.src)); };
-          document.head.appendChild(sc);
-        }).catch(function (e) {
-          // one retry (a blocker or a busy disk can drop a single load)
-          return new Promise(function (ok, no) {
-            var sc2 = document.createElement('script');
-            sc2.src = (path.indexOf('/') < 0 ? '' : path.slice(0, path.lastIndexOf('/') + 1)) + 'f' + ('00000' + info[2]).slice(-5) + '_' + k + '.js?retry';
-            sc2.onload = function () {
-              sc2.remove();
-              var b64 = window.__BTC && window.__BTC[key];
-              if (window.__BTC) delete window.__BTC[key];
-              if (b64 === undefined) { no(e); return; }
-              try { parts[k] = b64ToBlob(b64); ok(); } catch (err) { no(err); }
-            };
-            sc2.onerror = function () { sc2.remove(); no(new Error(path + ' could not be loaded (' + sc2.src + ') - is something blocking script files? Try another browser or turn off the ad blocker for this page.')); };
-            document.head.appendChild(sc2);
-          });
-        }).then(next);
+      if (smallCache.has(path)) return Promise.resolve(smallCache.get(path));
+      var packs = info[1], parts = new Array(packs.length), i = 0;
+      function chunk(k, force) {
+        var key = path + '#' + k;
+        return loadPack(packs[k], force).then(function () {
+          var b64 = window.__BTC && window.__BTC[key];
+          if (b64 === undefined) {
+            if (force) throw new Error('bad data chunk ' + key);
+            return chunk(k, true); // another request already took it: load the pack again
+          }
+          if (b64.length > 2000000) delete window.__BTC[key]; // big ones are not kept as text
+          parts[k] = b64ToBlob(b64);
+        });
       }
-      return next().catch(function (e) { console.warn(e.message); return null; });
+      function next() { return i >= packs.length ? Promise.resolve() : chunk(i++).then(next); }
+      return next().then(function () {
+        var bl = new Blob(parts);
+        if (bl.size < 2000000) smallCache.set(path, bl);
+        return bl;
+      }).catch(function (e) { console.warn(e.message); return null; });
     };
   }
   function bootPacked() {
@@ -289,8 +303,16 @@
   }
   var probe = document.createElement('script');
   probe.src = 'packed-manifest.js';
-  probe.onload = function () { screen('Loading...'); bootPacked(); };
-  probe.onerror = function () { probe.remove(); bootPicker(); };
+  probe.onload = function () { bootPacked(); };
+  probe.onerror = function () {
+    probe.remove();
+    if (IS_FILE) { bootPicker(); return; }
+    // a web host: is it an old-style folder with js/main.js and the raw assets? otherwise say what is missing
+    window.fetch('js/main.js', { method: 'HEAD' }).then(function (r) {
+      if (r.ok) bootModules();
+      else screen('', [], 'The game files are not all on this site: packed-manifest.js (and the maps / models / sounds / js / vendor folders) must be uploaded next to index.html.');
+    }).catch(function () { screen('', [], 'Could not reach the game files (packed-manifest.js).'); });
+  };
   document.head.appendChild(probe);
 
   // boot (folder-picker fallback, only when there is no packed-manifest.js): reuse the remembered folder if there is one
